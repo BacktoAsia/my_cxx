@@ -9,27 +9,54 @@
 // READ: 移动赋值 <https://zh.cppreference.com/w/cpp/language/move_assignment>
 // READ: 运算符重载 <https://zh.cppreference.com/w/cpp/language/operators>
 
+// 命令行运行
+// g++ -std=c++17 -Wall -Wextra -g3 main.cpp -o main
+
 class DynFibonacci {
     size_t *cache;
     int cached;
 
 public:
     // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+    DynFibonacci(int capacity): cache(new size_t[capacity]), cached(2) {
+        ASSERT(capacity >= 2, "capacity should be at least 2");
+        cache[0] = 0;
+        cache[1] = 1;
+    }
 
     // TODO: 实现移动构造器
-    DynFibonacci(DynFibonacci &&) noexcept = delete;
+    DynFibonacci(DynFibonacci &&other) noexcept : cache(other.cache), cached(other.cached) {
+        other.cache = nullptr;
+        other.cached = 0;
+    };
 
     // TODO: 实现移动赋值
     // NOTICE: ⚠ 注意移动到自身问题 ⚠
-    DynFibonacci &operator=(DynFibonacci &&) noexcept = delete;
+    DynFibonacci &operator=(DynFibonacci &&other) noexcept {
+        if (this == &other) {
+            return *this;
+        }
+
+        delete[] cache; // 释放当前对象的缓存空间
+        cache = other.cache; // 转移缓存指针
+        cached = other.cached; // 转移缓存计数
+
+        other.cache = nullptr; // 清空源对象的缓存指针
+        other.cached = 0; // 清空源对象的缓存计数
+
+        return *this;
+    };
 
     // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
+    ~DynFibonacci() {
+        delete[] cache;
+        cache = nullptr; // 避免悬空指针
+        cached = 0; // 重置缓存计数
+    };
 
     // TODO: 实现正确的缓存优化斐波那契计算
     size_t operator[](int i) {
-        for (; false; ++cached) {
+        for (; cached <= i; ++cached) {
             cache[cached] = cache[cached - 1] + cache[cached - 2];
         }
         return cache[i];
@@ -58,7 +85,7 @@ int main(int argc, char **argv) {
     DynFibonacci fib0(6);
     DynFibonacci fib1(12);
 
-    fib0 = std::move(fib1);
+    fib0 = std::move(fib1); // 将对象转化为右值引用
     fib0 = std::move(fib0);
     ASSERT(fib0[10] == 55, "fibonacci(10) should be 55");
 

@@ -14,7 +14,7 @@ enum ColorEnum : unsigned char {
 };
 
 // 有作用域枚举型是 C++ 引入的类型安全枚举。
-// 其内部标识符需要带前缀引用，如 `Color::Red`。
+// 其内部标识符需要带前缀引cc用，如 `Color::Red`。
 // 作用域枚举型可以避免命名空间污染，并提供类型安全保证。
 enum class Color : int {
     Red = COLOR_RED,
@@ -37,7 +37,8 @@ ColorEnum convert_by_pun(Color c) {
 
     TypePun pun;
     // TODO: 补全类型双关转换
-
+    pun.c = c;
+    
     return pun.e;
 }
 
